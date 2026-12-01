@@ -26,7 +26,7 @@ public class Pair implements Comparable<Pair> {
 
     @Override
     public int compareTo(Pair o) {
-        return o.a - a;
+        return a - o.a;
 
     }
 }
