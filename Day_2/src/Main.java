@@ -6,7 +6,7 @@ import java.util.*;
 public class Main{
     public static void main(String[] args) throws Exception {
         HashMap<Character, Integer> map = new HashMap<>();
-        map.put('r', 1);
+        map.put('r', 7);
         map.put('o', 2);
         map.put('y', 3);
         map.put('g', 4);
@@ -17,11 +17,17 @@ public class Main{
         BufferedReader br = new BufferedReader(new FileReader(file));
 
         char[] input = br.readLine().toCharArray();
+        List<Character> sortedInput = new LinkedList<>();
+
+        for(char i :input) sortedInput.add(i);
+
+        sortedInput.sort(Comparator.comparingInt(map::get).reversed());
+
         int result = 0;
 
         int currentIndex = 1;
 
-        for(char i: input){
+        for(char i: sortedInput){
             var index = map.get(i);
             int dif = index - currentIndex;
             currentIndex = index;
