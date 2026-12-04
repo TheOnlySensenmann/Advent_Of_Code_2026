@@ -1,56 +1,52 @@
 import java.io.BufferedReader;
 import java.io.FileReader;
 import java.util.ArrayList;
-import java.util.LinkedList;
 import java.util.List;
-import java.util.TreeSet;
 
 public class Main{
-    private static List<TreeSet<String>> options = new LinkedList<>();
-    private static final String chars = "roygbv";
-
     public static void main(String[] args) throws Exception{
-        List<String> input = new ArrayList<>();
         var bf = new BufferedReader(new FileReader("input.txt"));
-        while (bf.ready()) input.add(bf.readLine());
+        String line = bf.readAllAsString();
+        line = line.replace("\n", "");
 
         var res = 0;
 
-        for(String i : input) res += findMinimumOperations(i);
+        res += findMinimumOperations(line);
 
         System.out.println(res);
     }
 
     private static int findMinimumOperations(String line){
-        for(int i = 1; true; i++){
-            var possibilities = calcPossibilities(i);
-            for(var possibility: possibilities){
-                if (checkRight(line, possibility)) return i;
-            }
+        for(int i = 1; i < line.length(); i++){
+            if(checkChunk(line, i)) return i;
         }
+        System.out.println("An error occured");
+        System.exit(11);
+        return -1;
     }
 
-    private static boolean checkRight(String line, String compare) {
-        for(int i = 0; i< line.length(); i++){
-            if(!(line.charAt(i) == '?' || line.charAt(i) == compare.charAt(i % compare.length()))) return false;
+    private static boolean checkChunk(String line, int number) {
+        List<String> chunk = new ArrayList<>();
+        for(int i = 0; i< line.length(); i+= number){
+            if (i + number >= line.length()){
+                chunk.add(line.substring(i) + "?".repeat(number - line.length() + i));
+                break;
+            } else {
+                chunk.add(line.substring(i, i + number));
+            }
+        }
+
+        char[] sequence = chunk.getFirst().toCharArray();
+
+        for(int i = 1; i< chunk.size(); i++){
+            for (int j = 0; j < sequence.length; j++) {
+                if(chunk.get(i).charAt(j) != '?'){
+                    if(sequence[j] == '?'){
+                        sequence[j] = chunk.get(i).charAt(j);
+                    } else if(sequence[j] != chunk.get(i).charAt(j)) return false;
+                }
+            }
         }
         return true;
-    }
-
-    private static TreeSet<String> calcPossibilities(int number){
-        if(number == 0) {
-            options.add(new TreeSet<>());
-            options.getFirst().add("");
-        }
-        if(options.size() > number) return options.get(number);
-
-        var setBefore = calcPossibilities(number -1);
-        options.add(new TreeSet<>());
-        for(var string : setBefore){
-            for(char i : chars.toCharArray()){
-                options.get(number).add(string.concat(String.valueOf(i)));
-            }
-        }
-        return options.get(number);
     }
 }
