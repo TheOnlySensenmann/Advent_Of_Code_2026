@@ -15,15 +15,14 @@ public class Main {
 
         recursion(new LinkedList<>());
 
-        int res = 0;
+        long res = 0;
         for(var i : possibleOutcomes) res += i;
         System.out.println(res);
     }
 
     private static void recursion(List<String> currentButtons) throws Exception {
-        possibleOutcomes.add(calculateOutcome(currentButtons));
+        if (!possibleOutcomes.add(calculateOutcome(currentButtons))) return;
 
-        if(currentButtons.size() == 3) return;
 
         for(var button: options){
             currentButtons.add(button);
@@ -34,7 +33,10 @@ public class Main {
 
     private static int calculateOutcome(List<String> buttonsPressed) throws Exception {
         int res = 0;
-        for(String button : buttonsPressed) res = doButtonAction(button, res);
+        for(String button : buttonsPressed){
+            int resOfCurrent = doButtonAction(button, res);
+            if(String.valueOf(resOfCurrent).length() <= 4) res = resOfCurrent;
+        }
         return res;
     }
 
