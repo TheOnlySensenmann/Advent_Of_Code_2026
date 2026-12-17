@@ -2,50 +2,40 @@ import java.io.BufferedReader;
 import java.io.FileNotFoundException;
 import java.io.FileReader;
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.LinkedList;
 import java.util.List;
 
 public class Main {
 
-    private static List<String> input = new LinkedList<>();
+    private static List<Calculate> input = new ArrayList<>();
     private static long accumulator = 2026;
 
     public static void main(String[] args) {
         try {
             var br = new BufferedReader(new FileReader("test.txt"));
             while (br.ready()) {
-                input.add(br.readLine());
+                var line = br.readLine();
+                Condition condition = line.contains("if") ? new Condition(line.split("if acc ")[1]) : null;
+                line = line.split(" if acc ")[0];
+                var plus = line.contains("+");
+                var number = plus ?
+                        Integer.parseInt(line.substring(12)) :
+                        Integer.parseInt(line.substring(6, line.indexOf('-') - 1));
+                input.add(new Calculate(plus,number,condition));
             }
+            input = input.reversed();
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
 
-        for (var s : input) {
-            calculateLine(s);
-        }
+        int result = 0;
 
-        System.out.println(accumulator);
+
+
+        System.out.println(result);
     }
 
-    private static void calculateLine(String line) {
-        if (line.contains("if") && !calculateCondition(line.substring(line.indexOf("if acc ") + 7))) return;
-        line = line.split(" if ")[0].substring(6);
-        var elements = line.contains("+") ? line.split(" \\+ ") : line.split(" - ");
-        var number = elements[0].equals("acc") ? Long.parseLong(elements[1]) : Long.parseLong(elements[0]);
 
-        if (line.contains("+")) {
-            accumulator += number;
-        } else if (line.startsWith("acc")) {
-            accumulator -= number;
-        } else {
-            accumulator = number - accumulator;
-        }
-    }
-
-    private static boolean calculateCondition(String condition) {
-        var number = Long.parseLong(condition.substring(2));
-        if (condition.charAt(0) == '<') {
-            return accumulator < number;
-        } else return accumulator > number;
-    }
+    private static void
 }
